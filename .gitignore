@@ -421,6 +421,6 @@ FodyWeavers.xsd
 *.msixbundle
 *.msm
 *.msp
-
+*.db
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache

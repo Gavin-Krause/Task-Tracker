@@ -1,5 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<AppDb>(options =>
+    options.UseSqlite("Data Source=app.db"));
 
 var app = builder.Build();
 

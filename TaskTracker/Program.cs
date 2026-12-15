@@ -1,41 +1,71 @@
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+var tasks = new List<TaskItem>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+    new TaskItem { Id = 1, Title = "Set up GitHub repo", IsDone = true },
+    new TaskItem { Id = 2, Title = "Build the tasks API", IsDone = false }
 };
+var nextId = 3;
 
-app.MapGet("/weatherforecast", () =>
+app.MapGet("/tasks", () => tasks);
+
+app.MapGet("/tasks/done", () =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    return tasks.Where(t => t.IsDone);
+});
+app.MapGet("/tasks/active",()=>
+{
+    return tasks.Where(t => !t.IsDone);
+});
+app.MapGet("/tasks/{id}", (int id) =>
+{
+    var task = tasks.FirstOrDefault(t => t.Id == id);
+    if (task == null)
+    {
+        return Results.NotFound();
+    }
+    return Results.Ok(task);
+});
+
+app.MapPost("/tasks", (TaskItem newTask) =>
+{
+    newTask.Id = nextId++;
+    tasks.Add(newTask);
+    return Results.Created($"/tasks/{newTask.Id}", newTask);
+});
+
+app.MapPut("/tasks/{id}", (int id, TaskItem updated) =>
+{
+    var task = tasks.FirstOrDefault(t => t.Id == id);
+    if (task is null) return Results.NotFound();
+
+    task.Title = updated.Title;
+    task.IsDone = updated.IsDone;
+    return Results.Ok(task);
+});
+
+app.MapDelete("/tasks/{id}", (int id) =>
+{
+    var task = tasks.FirstOrDefault(t => t.Id == id);
+    if (task is null) return Results.NotFound();
+
+    tasks.Remove(task);
+    return Results.NoContent();
+});
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+public class TaskItem
 {
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public bool IsDone { get; set; }
 }

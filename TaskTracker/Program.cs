@@ -16,15 +16,14 @@ var tasks = new List<TaskItem>
     new TaskItem { Id = 1, Title = "Set up GitHub repo", IsDone = true },
     new TaskItem { Id = 2, Title = "Build the tasks API", IsDone = false }
 };
-var nextId = 3;
 
-app.MapGet("/tasks", () => tasks);
+app.MapGet("/tasks", async (AppDb db) => await db.Tasks.ToListAsync());
 
 app.MapGet("/tasks/done", () =>
 {
     return tasks.Where(t => t.IsDone);
 });
-app.MapGet("/tasks/active",()=>
+app.MapGet("/tasks/active", () =>
 {
     return tasks.Where(t => !t.IsDone);
 });
@@ -38,10 +37,10 @@ app.MapGet("/tasks/{id}", (int id) =>
     return Results.Ok(task);
 });
 
-app.MapPost("/tasks", (TaskItem newTask) =>
+app.MapPost("/tasks", async (TaskItem newTask, AppDb db) =>
 {
-    newTask.Id = nextId++;
-    tasks.Add(newTask);
+    db.Tasks.Add(newTask);
+    await db.SaveChangesAsync();
     return Results.Created($"/tasks/{newTask.Id}", newTask);
 });
 

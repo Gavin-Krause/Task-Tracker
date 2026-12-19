@@ -1,8 +1,9 @@
 ### Create a task
 POST http://localhost:5093/tasks
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
-{ "title": "Write unit tests", "isDone": false }
+{ "title": "THIS IS A TEST", "isDone": true }
 
 ### Register
 POST http://localhost:5093/register
@@ -23,3 +24,30 @@ Content-Type: application/json
 ### Get tasks (logged in)
 GET http://localhost:5093/tasks
 Authorization: Bearer {{token}}
+
+### Register user B
+POST http://localhost:5093/register
+Content-Type: application/json
+
+{ "email": "second@example.com", "password": "Passw0rd!" }
+
+### Login user B
+# @name loginB
+POST http://localhost:5093/login
+Content-Type: application/json
+
+{ "email": "second@example.com", "password": "Passw0rd!" }
+
+### B creates a task
+POST http://localhost:5093/tasks
+Content-Type: application/json
+Authorization: Bearer {{tokenB}}
+
+{ "title": "B's task", "isDone": false }
+
+### Get tasks B(logged in)
+GET http://localhost:5093/tasks
+Authorization: Bearer {{tokenB}}
+
+###
+@tokenB = {{loginB.response.body.accessToken}}

@@ -1,17 +1,23 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDb>(options =>
     options.UseSqlite("Data Source=app.db"));
+builder.Services.AddAuthorization();
+builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+    .AddEntityFrameworkStores<AppDb>();
 
 var app = builder.Build();
+app.MapIdentityApi<IdentityUser>();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.MapGet("/tasks", async (AppDb db) => await db.Tasks.ToListAsync());
+app.MapGet("/tasks", async (AppDb db) => await db.Tasks.ToListAsync())
+    .RequireAuthorization();
 
 app.MapGet("/tasks/done", async (AppDb db) =>
 {
@@ -66,4 +72,5 @@ public class TaskItem
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public bool IsDone { get; set; }
+    public string UserId { get; set; } = "";
 }

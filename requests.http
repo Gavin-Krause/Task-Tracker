@@ -3,3 +3,23 @@ POST http://localhost:5093/tasks
 Content-Type: application/json
 
 { "title": "Write unit tests", "isDone": false }
+
+### Register
+POST http://localhost:5093/register
+Content-Type: application/json
+
+{ "email": "gavin@example.com", "password": "Passw0rd!" }
+
+### Login
+# @name login
+POST http://localhost:5093/login
+Content-Type: application/json
+
+{ "email": "gavin@example.com", "password": "Passw0rd!" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Get tasks (logged in)
+GET http://localhost:5093/tasks
+Authorization: Bearer {{token}}

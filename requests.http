@@ -1,0 +1,5 @@
+### Create a task
+POST http://localhost:5093/tasks
+Content-Type: application/json
+
+{ "title": "Write unit tests", "isDone": false }

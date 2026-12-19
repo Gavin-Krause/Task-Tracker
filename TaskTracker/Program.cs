@@ -11,25 +11,19 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-var tasks = new List<TaskItem>
-{
-    new TaskItem { Id = 1, Title = "Set up GitHub repo", IsDone = true },
-    new TaskItem { Id = 2, Title = "Build the tasks API", IsDone = false }
-};
-
 app.MapGet("/tasks", async (AppDb db) => await db.Tasks.ToListAsync());
 
-app.MapGet("/tasks/done", () =>
+app.MapGet("/tasks/done", async (AppDb db) =>
 {
-    return tasks.Where(t => t.IsDone);
+    return await db.Tasks.Where(t => t.IsDone).ToListAsync();
 });
-app.MapGet("/tasks/active", () =>
+app.MapGet("/tasks/active", async (AppDb db) =>
 {
-    return tasks.Where(t => !t.IsDone);
+    return await db.Tasks.Where(t => !t.IsDone).ToListAsync();
 });
-app.MapGet("/tasks/{id}", (int id) =>
+app.MapGet("/tasks/{id}", async (int id, AppDb db) =>
 {
-    var task = tasks.FirstOrDefault(t => t.Id == id);
+    var task = await db.Tasks.FindAsync(id);
     if (task == null)
     {
         return Results.NotFound();
@@ -44,22 +38,24 @@ app.MapPost("/tasks", async (TaskItem newTask, AppDb db) =>
     return Results.Created($"/tasks/{newTask.Id}", newTask);
 });
 
-app.MapPut("/tasks/{id}", (int id, TaskItem updated) =>
+app.MapPut("/tasks/{id}", async (int id, TaskItem updated, AppDb db) =>
 {
-    var task = tasks.FirstOrDefault(t => t.Id == id);
+    var task = await db.Tasks.FindAsync(id);
     if (task is null) return Results.NotFound();
 
     task.Title = updated.Title;
     task.IsDone = updated.IsDone;
+    await db.SaveChangesAsync();
     return Results.Ok(task);
 });
 
-app.MapDelete("/tasks/{id}", (int id) =>
+app.MapDelete("/tasks/{id}", async (int id, AppDb db) =>
 {
-    var task = tasks.FirstOrDefault(t => t.Id == id);
+    var task = await db.Tasks.FindAsync(id);
     if (task is null) return Results.NotFound();
 
-    tasks.Remove(task);
+    db.Tasks.Remove(task);
+    await db.SaveChangesAsync();
     return Results.NoContent();
 });
 
